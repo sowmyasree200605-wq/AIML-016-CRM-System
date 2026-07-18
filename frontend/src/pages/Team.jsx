@@ -1,14 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '../services/axiosInstance';
 import { useAuth } from '../context/AuthContext';
-import { Shield, ShieldAlert, Trash2, Loader2 } from 'lucide-react';
+import { Shield, ShieldAlert, Trash2, Loader2, Plus, X, User, Mail, Lock } from 'lucide-react';
 
 const Team = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const { user: currentUser } = useAuth();
+  // New user registration modal states
+  const [showModal, setShowModal] = useState(false);
+  const [newUsername, setNewUsername] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState('user');
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const { user: currentUser, register } = useAuth();
+
+  const handleAddUser = async (e) => {
+    e.preventDefault();
+    setSubmitError('');
+    setSubmitting(true);
+
+    try {
+      const result = await register(newUsername, newEmail, newPassword, newRole);
+      if (result.success) {
+        // Reset inputs and close modal
+        setNewUsername('');
+        setNewEmail('');
+        setNewPassword('');
+        setNewRole('user');
+        setShowModal(false);
+        // Reload users list
+        fetchUsers();
+      } else {
+        setSubmitError(result.error);
+      }
+    } catch (err) {
+      console.error(err);
+      setSubmitError('An error occurred during registration.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const fetchUsers = async () => {
     try {
@@ -79,6 +115,10 @@ const Team = () => {
           <h1 className="page-title">User Accounts</h1>
           <p className="page-description">Manage company representatives, roles, and console access permissions.</p>
         </div>
+        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+          <Plus size={16} />
+          <span>Add Representative</span>
+        </button>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -140,6 +180,144 @@ const Team = () => {
         <div className="empty-state">
           <ShieldAlert size={48} />
           <h4 className="empty-state-title">No representatives listed</h4>
+        </div>
+      )}
+
+      {/* Add User Modal */}
+      {showModal && (
+        <div className="modal-backdrop">
+          <div className="glass-card modal-content" style={{ maxWidth: '450px' }}>
+            <div className="modal-header">
+              <h3 className="modal-title">Add Representative</h3>
+              <button className="modal-close" onClick={() => {
+                setShowModal(false);
+                setSubmitError('');
+              }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddUser}>
+              {submitError && <div className="alert alert-danger" style={{ marginBottom: '16px' }}>{submitError}</div>}
+
+              <div className="form-group">
+                <label className="form-label">Username</label>
+                <div style={{ position: 'relative' }}>
+                  <User 
+                    size={16} 
+                    style={{ 
+                      position: 'absolute', 
+                      left: '14px', 
+                      top: '50%', 
+                      transform: 'translateY(-50%)', 
+                      color: 'var(--text-muted)' 
+                    }} 
+                  />
+                  <input
+                    type="text"
+                    className="form-control"
+                    style={{ paddingLeft: '42px' }}
+                    placeholder="e.g. salesrep"
+                    value={newUsername}
+                    onChange={(e) => setNewUsername(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Email Address</label>
+                <div style={{ position: 'relative' }}>
+                  <Mail 
+                    size={16} 
+                    style={{ 
+                      position: 'absolute', 
+                      left: '14px', 
+                      top: '50%', 
+                      transform: 'translateY(-50%)', 
+                      color: 'var(--text-muted)' 
+                    }} 
+                  />
+                  <input
+                    type="email"
+                    className="form-control"
+                    style={{ paddingLeft: '42px' }}
+                    placeholder="name@company.com"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Password</label>
+                <div style={{ position: 'relative' }}>
+                  <Lock 
+                    size={16} 
+                    style={{ 
+                      position: 'absolute', 
+                      left: '14px', 
+                      top: '50%', 
+                      transform: 'translateY(-50%)', 
+                      color: 'var(--text-muted)' 
+                    }} 
+                  />
+                  <input
+                    type="password"
+                    className="form-control"
+                    style={{ paddingLeft: '42px' }}
+                    placeholder="••••••••"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Account Role</label>
+                <div style={{ position: 'relative' }}>
+                  <Shield 
+                    size={16} 
+                    style={{ 
+                      position: 'absolute', 
+                      left: '14px', 
+                      top: '50%', 
+                      transform: 'translateY(-50%)', 
+                      color: 'var(--text-muted)' 
+                    }} 
+                  />
+                  <select
+                    className="form-control"
+                    style={{ paddingLeft: '42px' }}
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value)}
+                  >
+                    <option value="user">Sales Representative (User)</option>
+                    <option value="admin">System Administrator (Admin)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="modal-actions" style={{ marginTop: '24px' }}>
+                <button 
+                  type="button" 
+                  className="btn btn-secondary" 
+                  onClick={() => {
+                    setShowModal(false);
+                    setSubmitError('');
+                  }}
+                  disabled={submitting}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? 'Creating...' : 'Create Representative'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '../services/axiosInstance';
+import { useAuth } from '../context/AuthContext';
 import { 
   Users, 
   Target, 
@@ -29,17 +30,22 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const { user } = useAuth();
+
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
+        const isAdmin = user?.role === 'ROLE_ADMIN';
         // Fetch stats and team users in parallel
         const [statsResponse, usersResponse] = await Promise.all([
           axiosInstance.get('/dashboard/stats'),
-          axiosInstance.get('/users').catch(() => ({ data: [] })) // Fallback if user is not admin and can't access users endpoint
+          isAdmin 
+            ? axiosInstance.get('/users').catch(() => ({ data: [] }))
+            : Promise.resolve({ data: [] })
         ]);
 
         setStats(statsResponse.data);
-        setTeamCount(usersResponse.data.length || 3); // Fallback to a realistic number of users if empty or restricted
+        setTeamCount(isAdmin ? (usersResponse.data.length || 3) : 3); // Fallback to a realistic number of users if empty or restricted
 
         // Fetch tasks count from localStorage
         let storedTasks = localStorage.getItem('crm_tasks');
@@ -67,7 +73,7 @@ const Dashboard = () => {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [user?.role]);
 
   if (loading) {
     return (
@@ -105,7 +111,7 @@ const Dashboard = () => {
     <div>
       {/* Welcome Banner Card */}
       <div className="welcome-card">
-        <h2>Welcome back, Admin ✨</h2>
+        <h2>Welcome back, {user?.username || 'User'} ✨</h2>
         <p>Monitor your business performance and customer activity.</p>
       </div>
 

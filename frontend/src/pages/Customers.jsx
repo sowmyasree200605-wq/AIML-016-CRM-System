@@ -9,7 +9,8 @@ import {
   Edit, 
   Trash2, 
   X, 
-  Loader2 
+  Loader2,
+  Users
 } from 'lucide-react';
 
 const Customers = () => {

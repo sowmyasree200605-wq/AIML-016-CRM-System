@@ -68,15 +68,17 @@ const Sidebar = () => {
             <span>Tasks</span>
           </NavLink>
         </li>
-        <li className="sidebar-item">
-          <NavLink 
-            to="/users" 
-            className={({ isActive }) => isActive ? 'active' : ''}
-          >
-            <User size={18} />
-            <span>Users</span>
-          </NavLink>
-        </li>
+        {user?.role === 'ROLE_ADMIN' && (
+          <li className="sidebar-item">
+            <NavLink 
+              to="/users" 
+              className={({ isActive }) => isActive ? 'active' : ''}
+            >
+              <User size={18} />
+              <span>Users</span>
+            </NavLink>
+          </li>
+        )}
       </ul>
 
       <div className="sidebar-user">
